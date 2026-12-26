@@ -2,7 +2,7 @@
 
 # Bootstrap the S3 backend shared by the infrastructure and edge Terraform roots.
 # Usage: ./scripts/bootstrap-backend.sh BUCKET_NAME [AWS_REGION]
-# AWS_REGION defaults to eu-central-1.
+# AWS_REGION defaults to eu-north-1.
 # Requires an authenticated AWS CLI identity with S3 permissions.
 
 set -euo pipefail
@@ -13,7 +13,7 @@ if [[ $# -lt 1 || $# -gt 2 ]]; then
 fi
 
 bucket=$1
-region=${2:-eu-central-1}
+region=${2:-eu-north-1}
 
 # Resolve the repository root so the output path is independent of the caller's directory.
 repo_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
@@ -44,6 +44,27 @@ aws s3api put-public-access-block \
   --bucket "$bucket" \
   --public-access-block-configuration \
   BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=true,RestrictPublicBuckets=true
+
+# Deny requests without TLS on the bucket and its objects.
+aws s3api put-bucket-policy \
+  --bucket "$bucket" \
+  --policy "{
+    \"Version\": \"2012-10-17\",
+    \"Statement\": [{
+      \"Sid\": \"DenyInsecureTransport\",
+      \"Effect\": \"Deny\",
+      \"Principal\": \"*\",
+      \"Action\": \"s3:*\",
+      \"Resource\": [\"arn:aws:s3:::$bucket\", \"arn:aws:s3:::$bucket/*\"],
+      \"Condition\": {\"Bool\": {\"aws:SecureTransport\": \"false\"}}
+    }]
+  }"
+
+# Delete old state versions 90 days after they are replaced.
+aws s3api put-bucket-lifecycle-configuration \
+  --bucket "$bucket" \
+  --lifecycle-configuration \
+  '{"Rules":[{"ID":"expire-noncurrent-versions","Status":"Enabled","Filter":{},"NoncurrentVersionExpiration":{"NoncurrentDays":90}}]}'
 
 # Write the ignored backend configuration shared by both Terraform roots.
 mkdir -p "$repo_dir/terraform/bootstrap"

@@ -8,3 +8,5 @@ route53_zone_id    = "Z00000000000000000000"
 db_name            = "appdb"
 db_username        = "appadmin"
 
+# Replace with your own public IP in CIDR form.
+eks_public_access_cidrs = ["203.0.113.10/32"]

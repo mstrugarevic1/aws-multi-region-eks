@@ -10,6 +10,7 @@ module "primary_eks" {
   cluster_name                             = "${var.project_name}-primary"
   cluster_version                          = "1.36"
   cluster_endpoint_public_access           = true
+  cluster_endpoint_public_access_cidrs     = var.eks_public_access_cidrs
   cluster_endpoint_private_access          = true
   enable_cluster_creator_admin_permissions = true
 
@@ -42,6 +43,7 @@ module "secondary_eks" {
   cluster_name                             = "${var.project_name}-secondary"
   cluster_version                          = "1.36"
   cluster_endpoint_public_access           = true
+  cluster_endpoint_public_access_cidrs     = var.eks_public_access_cidrs
   cluster_endpoint_private_access          = true
   enable_cluster_creator_admin_permissions = true
 

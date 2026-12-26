@@ -32,6 +32,26 @@ variable "secondary_vpc_cidr" {
   default = "10.20.0.0/16"
 }
 
+variable "eks_public_access_cidrs" {
+  type        = list(string)
+  description = "CIDR blocks allowed to reach the public EKS API endpoints."
+
+  validation {
+    condition     = length(var.eks_public_access_cidrs) > 0
+    error_message = "eks_public_access_cidrs must contain at least one CIDR block."
+  }
+
+  validation {
+    condition     = alltrue([for cidr in var.eks_public_access_cidrs : can(cidrhost(cidr, 0))])
+    error_message = "Every item in eks_public_access_cidrs must be a valid CIDR block."
+  }
+
+  validation {
+    condition     = alltrue([for cidr in var.eks_public_access_cidrs : !endswith(cidr, "/0")])
+    error_message = "eks_public_access_cidrs must not allow all addresses, such as 0.0.0.0/0."
+  }
+}
+
 variable "domain_name" {
   type        = string
   description = "Application hostname, for example app.example.com."

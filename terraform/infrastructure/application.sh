@@ -1,7 +1,9 @@
 #!/bin/sh
+# Runs the lab HTTP server: / returns the region, /healthz checks the process,
+# and /readyz verifies that the Aurora database is reachable and writable.
 set -eu
 
-# ponytail: one process per request is enough for this lab; use a real server for load testing.
+# One process per request is enough for this lab; use a real server for load testing.
 if [ "${1:-}" = "serve" ]; then
   exec nc -lk -p 8080 -e "$0"
 fi

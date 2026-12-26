@@ -6,11 +6,12 @@ resource "kubernetes_secret_v1" "primary_database" {
 
   metadata { name = "database-credentials" }
 
-  data = {
+  data_wo = {
     PGDATABASE = var.db_name
-    PGPASSWORD = random_password.database.result
+    PGPASSWORD = local.database_password
     PGUSER     = var.db_username
   }
+  data_wo_revision = 1
 }
 
 resource "kubernetes_secret_v1" "secondary_database" {
@@ -18,11 +19,12 @@ resource "kubernetes_secret_v1" "secondary_database" {
 
   metadata { name = "database-credentials" }
 
-  data = {
+  data_wo = {
     PGDATABASE = var.db_name
-    PGPASSWORD = random_password.database.result
+    PGPASSWORD = local.database_password
     PGUSER     = var.db_username
   }
+  data_wo_revision = 1
 }
 
 resource "kubernetes_config_map_v1" "primary_application" {
